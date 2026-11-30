@@ -43,7 +43,7 @@ public class HealthCheckMiddleware
         ArgumentNullException.ThrowIfNull(httpContext);
 
         // Get results
-        var result = await _healthCheckService.CheckHealthAsync(_healthCheckOptions.Predicate, httpContext.RequestAborted);
+        var result = await CheckHealthAsync(httpContext);
 
         // Map status to response code - this is customizable via options.
         if (!_healthCheckOptions.ResultStatusCodes.TryGetValue(result.Status, out var statusCode))
@@ -70,6 +70,25 @@ public class HealthCheckMiddleware
         if (_healthCheckOptions.ResponseWriter != null)
         {
             await _healthCheckOptions.ResponseWriter(httpContext, result);
+        }
+    }
+
+    private async Task<HealthReport> CheckHealthAsync(HttpContext httpContext)
+    {
+        if (_healthCheckOptions.Timeout is not { } timeout)
+        {
+            return await _healthCheckService.CheckHealthAsync(_healthCheckOptions.Predicate, httpContext.RequestAborted);
+        }
+
+        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(httpContext.RequestAborted);
+        timeoutSource.CancelAfter(timeout);
+        try
+        {
+            return await _healthCheckService.CheckHealthAsync(_healthCheckOptions.Predicate, timeoutSource.Token);
+        }
+        catch (OperationCanceledException) when (!httpContext.RequestAborted.IsCancellationRequested)
+        {
+            return new HealthReport(new Dictionary<string, HealthReportEntry>(), HealthStatus.Unhealthy, timeout);
         }
     }
 }

@@ -85,4 +85,36 @@ public class HealthCheckOptions
     /// </para>
     /// </remarks>
     public bool AllowCachingResponses { get; set; }
+
+    private TimeSpan? _timeout;
+
+    /// <summary>
+    /// Gets or sets the maximum amount of time the health check middleware waits for the selected health checks
+    /// to complete.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The default value is <c>null</c>, which means the middleware waits until every health check completes or the
+    /// request is aborted.
+    /// </para>
+    /// <para>
+    /// When the timeout elapses before all health checks complete, the pending checks are canceled and the middleware
+    /// responds with a <see cref="HealthReport"/> whose <see cref="HealthReport.Status"/> is
+    /// <see cref="HealthStatus.Unhealthy"/>. The status code is taken from <see cref="ResultStatusCodes"/>, which is
+    /// 503 (Service Unavailable) by default, and the report is written by <see cref="ResponseWriter"/>.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is zero or negative.</exception>
+    public TimeSpan? Timeout
+    {
+        get => _timeout;
+        set
+        {
+            if (value is { } timeout)
+            {
+                ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeout, TimeSpan.Zero);
+            }
+            _timeout = value;
+        }
+    }
 }

@@ -403,6 +403,86 @@ public class HealthCheckMiddlewareTests
     }
 
     [Fact]
+    public async Task TimeoutReturnsUnhealthyWhenChecksDoNotComplete()
+    {
+        using var host = new HostBuilder()
+            .ConfigureWebHost(webHostBuilder =>
+            {
+                webHostBuilder
+                .UseTestServer()
+                .Configure(app =>
+                {
+                    app.UseHealthChecks("/health", new HealthCheckOptions
+                    {
+                        Timeout = TimeSpan.FromMilliseconds(100),
+                    });
+                })
+                .ConfigureServices(services =>
+                {
+                    services.AddHealthChecks()
+                        .AddAsyncCheck("slow", async cancellationToken =>
+                        {
+                            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                            return HealthCheckResult.Healthy();
+                        });
+                });
+            }).Build();
+
+        await host.StartAsync();
+
+        var server = host.GetTestServer();
+        var client = server.CreateClient();
+
+        var response = await client.GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("Unhealthy", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task TimeoutDoesNotAffectChecksThatCompleteInTime()
+    {
+        using var host = new HostBuilder()
+            .ConfigureWebHost(webHostBuilder =>
+            {
+                webHostBuilder
+                .UseTestServer()
+                .Configure(app =>
+                {
+                    app.UseHealthChecks("/health", new HealthCheckOptions
+                    {
+                        Timeout = TimeSpan.FromMinutes(1),
+                    });
+                })
+                .ConfigureServices(services =>
+                {
+                    services.AddHealthChecks()
+                        .AddCheck("fast", () => HealthCheckResult.Healthy());
+                });
+            }).Build();
+
+        await host.StartAsync();
+
+        var server = host.GetTestServer();
+        var client = server.CreateClient();
+
+        var response = await client.GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void TimeoutMustBePositive(int milliseconds)
+    {
+        var options = new HealthCheckOptions();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => options.Timeout = TimeSpan.FromMilliseconds(milliseconds));
+    }
+
+    [Fact]
     public async Task SetsCacheHeaders()
     {
         using var host = new HostBuilder()
