@@ -29,7 +29,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: DeagleGross/arcade-skills/.github/workflows/pr-docs-check-orchestrator.yml@8fa46619b9a466e443452fc1c9944d32877ceffc
+    uses: DeagleGross/arcade-skills/.github/workflows/pr-docs-check-orchestrator.yml@59f8db7d749fff3d103c49d43db301f81e5e387d
     with:
       marker-id: aspnetcore-pr-docs-check
       pr-numbers: ${{ inputs.pr_numbers || '' }}
