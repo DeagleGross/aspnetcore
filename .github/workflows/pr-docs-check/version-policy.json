@@ -20,5 +20,17 @@
   "docsBaseBranch": {
     "value": "main",
     "description": "AspNetCore.Docs has no release branches; every generated documentation pull request targets main."
+  },
+  "migrationDirectory": {
+    "value": "aspnetcore/migration/{previous_compact}-to-{version_compact}",
+    "description": "Docs directory for version-to-version migration guidance, such as aspnetcore/migration/110-to-120."
+  },
+  "breakingChangesDirectory": {
+    "value": "aspnetcore/breaking-changes/{major}",
+    "description": "Docs directory for breaking-change entries of the resolved major version."
+  },
+  "releaseNotesDirectory": {
+    "value": "aspnetcore/release-notes/aspnetcore-{major}",
+    "description": "Docs directory for optional What's New content of the resolved major version."
   }
 }
