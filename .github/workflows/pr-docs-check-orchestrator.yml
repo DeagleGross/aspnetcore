@@ -39,4 +39,4 @@ jobs:
       marker-id: aspnetcore-pr-docs-check
       pr-numbers: ${{ inputs.pr_numbers || '' }}
       dry-run: ${{ inputs.dry_run || false }}
-      lookback-hours: ${{ inputs.lookback_hours || 168 }}
+      lookback-hours: ${{ fromJSON(inputs.lookback_hours || '168') }}
