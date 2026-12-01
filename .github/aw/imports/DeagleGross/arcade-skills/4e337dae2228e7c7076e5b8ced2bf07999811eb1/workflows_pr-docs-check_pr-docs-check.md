@@ -685,11 +685,14 @@ post-steps:
       EXPECTED_DOCS_HEAD_SHA: ${{ needs.docs_context.outputs.head_sha }}
     run: |
       set -euo pipefail
+      # The agent runtime creates an untracked .local/ directory in the workspace; it is never published.
+      RUNTIME_PATHS=(-- . ':(exclude).local')
+      git status --short "${RUNTIME_PATHS[@]}"
       CLEAN=false
       if [ -n "${EXPECTED_DOCS_HEAD_SHA}" ] &&
-          git diff --quiet "${EXPECTED_DOCS_HEAD_SHA}" -- &&
-          git diff --cached --quiet "${EXPECTED_DOCS_HEAD_SHA}" -- &&
-          [ -z "$(git ls-files --others --exclude-standard)" ]; then
+          git diff --quiet "${EXPECTED_DOCS_HEAD_SHA}" "${RUNTIME_PATHS[@]}" &&
+          git diff --cached --quiet "${EXPECTED_DOCS_HEAD_SHA}" "${RUNTIME_PATHS[@]}" &&
+          [ -z "$(git ls-files --others --exclude-standard "${RUNTIME_PATHS[@]}")" ]; then
         CLEAN=true
       fi
       mkdir -p "${RUNNER_TEMP}/pr-docs-check-workspace"

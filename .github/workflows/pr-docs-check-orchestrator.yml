@@ -14,6 +14,11 @@ on:
         required: false
         type: boolean
         default: false
+      lookback_hours:
+        description: 'How far back to look for merged pull requests; raise it to catch up after an outage'
+        required: false
+        type: number
+        default: 168
 
 permissions: {}
 
@@ -29,8 +34,9 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: DeagleGross/arcade-skills/.github/workflows/pr-docs-check-orchestrator.yml@59f8db7d749fff3d103c49d43db301f81e5e387d
+    uses: DeagleGross/arcade-skills/.github/workflows/pr-docs-check-orchestrator.yml@4e337dae2228e7c7076e5b8ced2bf07999811eb1
     with:
       marker-id: aspnetcore-pr-docs-check
       pr-numbers: ${{ inputs.pr_numbers || '' }}
       dry-run: ${{ inputs.dry_run || false }}
+      lookback-hours: ${{ fromJSON(inputs.lookback_hours || '168') }}
