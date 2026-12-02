@@ -48,7 +48,7 @@ concurrency:
   job-discriminator: ${{ github.run_id }}
 
 imports:
-  - uses: DeagleGross/arcade-skills/workflows/pr-docs-check/pr-docs-check.md@4e337dae2228e7c7076e5b8ced2bf07999811eb1
+  - uses: dotnet/arcade-skills/workflows/pr-docs-check/pr-docs-check.md@07309cbb230776b0e820a1179bb184782290f371
     with:
       source-repository: deaglegross/aspnetcore
       product-name: ASP.NET Core
@@ -65,8 +65,7 @@ imports:
       migration-directory: aspnetcore/migration/{previous_compact}-to-{version_compact}
       breaking-changes-directory: aspnetcore/breaking-changes/{major}
       release-notes-directory: aspnetcore/release-notes/aspnetcore-{major}
-      helpers-repository: DeagleGross/arcade-skills
-      helpers-ref: "4e337dae2228e7c7076e5b8ced2bf07999811eb1"
+      helpers-ref: "07309cbb230776b0e820a1179bb184782290f371"
 
 engine: copilot
 ---
